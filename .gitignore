@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+# تجاهل ملفات البيئة
+.env
+.env.production
+
+
+backups/
+
+.DS_Store
+caddy_data/
+caddy_config/

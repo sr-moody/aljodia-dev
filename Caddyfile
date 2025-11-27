@@ -1,0 +1,42 @@
+# ~/eljoodia-main-server/Caddyfile
+{
+    email admin@aljodia.com
+}
+
+# إعادة توجيه www للدومين الرئيسي
+www.aljodia.com {
+    redir https://aljodia.com{uri} permanent
+}
+
+# الدومين الرئيسي
+aljodia.com {
+    tls admin@aljodia.com
+
+    # 1- كل طلبات الـ API → Backend
+    handle /api/* {
+        reverse_proxy backend:3000
+    }
+
+    # 2- Socket.io للإشعارات في الوقت الفعلي
+    handle /socket.io/* {
+        reverse_proxy backend:3000 {
+            transport http {
+                versions h2c
+            }
+        }
+    }
+
+    # 3- ملفات الرفع (الصور والفيديوهات)
+    handle /lovable-Uploads/* {
+        uri strip_prefix /lovable-Uploads
+        root * /uploads
+        file_server
+    }
+
+    # 4- كل حاجة تانية → Frontend (React SPA)
+    handle {
+        root * /frontend
+        try_files {path} {path}/ /index.html
+        file_server
+    }
+}
